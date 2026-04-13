@@ -278,6 +278,22 @@ public class ProduceBenchmarkTest {
         return webConfig;
     }
 
+    public void create(RoutingContext ctx) {
+        String projectName = ctx.pathParam(PATH_PARAM_PROJECT);
+        QueueResource queueResource = ctx.get(REQUEST_BODY);
+        LifecycleStatus.ActionCode actionCode = getActionCode(ctx);
+        Project project = projectCache.getOrThrow(projectName).getEntity();
+
+        VaradhiQueueService.QueueResult result = varadhiQueueService.create(queueResource, project, actionCode);
+        QueueResponse response = new QueueResponse(
+            queueResource.getName(),
+            projectName,
+            TopicResource.from(result.topic()),
+            SubscriptionResource.from(result.subscription())
+        );
+        ctx.endApiWithResponse(response);
+    }
+    
     private List<Resource.EntityResource<VaradhiTopic>> createTestTopics(
         Project project,
         MessagingStackProvider.Base messagingStackProvider
